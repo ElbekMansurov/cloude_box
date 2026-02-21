@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | CloudBox</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root { --sidebar-bg: #ffffff; --main-bg: #f8fafc; --accent: #00d2ff; }
+        body { background: var(--main-bg); font-family: 'Inter', sans-serif; }
+        
+        .sidebar { 
+            width: 280px; position: fixed; height: 100vh; 
+            background: var(--sidebar-bg); border-right: 1px solid #e2e8f0; 
+            padding: 30px; z-index: 100;
+        }
+        
+        .main-content { margin-left: 280px; padding: 40px; }
+        
+        .nav-link { 
+            color: #64748b; border-radius: 12px; padding: 12px 15px;
+            margin-bottom: 5px; font-weight: 500; transition: 0.3s; 
+        }
+        .nav-link:hover, .nav-link.active { 
+            background: #f1f5f9; color: #0f172a; 
+        }
+        .nav-link.active { border-left: 4px solid var(--accent); }
+
+        .file-card { 
+            background: white; border-radius: 20px; border: 1px solid #f1f5f9;
+            padding: 25px; transition: 0.3s; text-align: center;
+        }
+        .file-card:hover { 
+            transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.05); 
+        }
+        .file-icon { font-size: 3rem; color: #94a3b8; margin-bottom: 15px; display: block; }
+        
+        .upload-zone {
+            background: white; border: 2px dashed #e2e8f0; border-radius: 20px;
+            padding: 20px; margin-bottom: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar d-flex flex-column">
+    <div class="mb-5 px-2">
+        <h4 class="fw-bold text-dark"><i class="bi bi-cloud-check-fill text-info"></i> CloudBox</h4>
+    </div>
+    
+    <nav class="nav flex-column mb-auto">
+        <a href="/dashboard?category=all" class="nav-link {% if category == 'all' %}active{% endif %}">
+            <i class="bi bi-grid me-2"></i> Barcha fayllar
+        </a>
+        <a href="/dashboard?category=images" class="nav-link {% if category == 'images' %}active{% endif %}">
+            <i class="bi bi-image me-2"></i> Rasmlar
+        </a>
+        <a href="/dashboard?category=office" class="nav-link {% if category == 'office' %}active{% endif %}">
+            <i class="bi bi-file-earmark-text me-2"></i> Hujjatlar
+        </a>
+        <a href="/dashboard?category=zip" class="nav-link {% if category == 'zip' %}active{% endif %}">
+            <i class="bi bi-archive me-2"></i> Arxivlar
+        </a>
+    </nav>
+
+    <div class="mt-4 border-top pt-4">
+        <a href="/logout" class="nav-link text-danger"><i class="bi bi-box-arrow-left me-2"></i> Chiqish</a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="upload-zone">
+        <form action="/upload" method="POST" enctype="multipart/form-data" class="row g-3 align-items-center">
+            <div class="col-auto"><h5 class="m-0 fw-bold">Fayl yuklash:</h5></div>
+            <div class="col"><input type="file" name="file" class="form-control rounded-3" required></div>
+            <div class="col-auto"><button class="btn btn-primary px-4 rounded-3 shadow-sm">Yuklash</button></div>
+        </form>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">
+            {% if category == 'all' %} Hammasi {% elif category == 'images' %} Rasmlar 
+            {% elif category == 'office' %} Hujjatlar {% else %} Arxivlar {% endif %}
+        </h3>
+        <span class="badge bg-light text-dark border">{{ files|length }} ta fayl</span>
+    </div>
+
+    <div class="row">
+        {% for f in files %}
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="file-card">
+                <i class="bi {{ f.icon }} file-icon"></i>
+                <p class="text-truncate small fw-medium mb-3">{{ f.short_name }}</p>
+                <div class="d-flex justify-content-center gap-2">
+                    <button onclick="preview('{{ f.full_name }}', '{{ f.ext }}')" class="btn btn-sm btn-light rounded-circle text-success"><i class="bi bi-eye"></i></button>
+                    <a href="/view/{{ f.full_name }}" class="btn btn-sm btn-light rounded-circle text-primary"><i class="bi bi-download"></i></a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <div class="opacity-25"><i class="bi bi-folder2-open display-1"></i></div>
+            <p class="text-muted mt-3">Bu bo'limda hali fayllar yo'q.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="modal fade" id="pModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content border-0 rounded-4 overflow-hidden"><div class="modal-body p-0" id="pBody"></div></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function preview(name, ext) {
+    const b = document.getElementById('pBody');
+    const url = '/view/' + name;
+    if(['.jpg','.jpeg','.png','.gif','.webp'].includes(ext)) b.innerHTML = `<img src="${url}" class="w-100">`;
+    else if(ext === '.pdf') b.innerHTML = `<iframe src="${url}" width="100%" height="600px" style="border:none;"></iframe>`;
+    else b.innerHTML = `<div class="p-5 text-center"><h5>Oldindan ko'rish imkonsiz</h5><a href="${url}" class="btn btn-primary mt-2">Yuklab olish</a></div>`;
+    new bootstrap.Modal(document.getElementById('pModal')).show();
+}
+</script>
+</body>
+</html>

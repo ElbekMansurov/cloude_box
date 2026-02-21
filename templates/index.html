@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudBox | Kelajak Ombori</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root { --accent: #00d2ff; --bg: #0f172a; }
+        body { background: var(--bg); color: white; font-family: 'Inter', sans-serif; overflow: hidden; height: 100vh; }
+        
+        .parallax-bg { position: absolute; width: 100%; height: 100%; z-index: -1; }
+        .blob { position: absolute; filter: blur(70px); border-radius: 50%; opacity: 0.4; transition: 0.1s ease-out; }
+        
+        .hero { height: 100vh; display: flex; align-items: center; justify-content: center; z-index: 10; position: relative; }
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 30px; padding: 50px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+        
+        .flyer {
+            position: absolute; background: rgba(255,255,255,0.05); backdrop-filter: blur(5px);
+            padding: 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-20px) rotate(3deg); } }
+
+        .btn-custom { padding: 12px 40px; border-radius: 50px; font-weight: 700; transition: 0.3s; text-transform: uppercase; }
+        .btn-glow { background: var(--accent); color: #000; border: none; }
+        .btn-glow:hover { box-shadow: 0 0 30px rgba(0, 210, 255, 0.5); transform: translateY(-3px); }
+    </style>
+</head>
+<body>
+    <div class="parallax-bg" id="scene">
+        <div class="blob" style="width: 400px; height: 400px; top: 10%; left: 5%; background: #3a7bd5;" data-speed="2"></div>
+        <div class="blob" style="width: 350px; height: 350px; bottom: 10%; right: 10%; background: #764ba2;" data-speed="-3"></div>
+    </div>
+
+    <div class="flyer" style="top: 15%; right: 20%; animation-delay: 0s;">
+        <i class="bi bi-cloud-upload fs-2 text-info"></i>
+        <h6 class="mt-2">Tezkor Yuklash</h6>
+    </div>
+
+    <div class="flyer" style="bottom: 20%; left: 15%; animation-delay: 2s;">
+        <i class="bi bi-shield-lock fs-2 text-warning"></i>
+        <h6 class="mt-2">Maxfiy Saqlash</h6>
+    </div>
+
+    <div class="container hero">
+        <div class="glass-card text-center">
+            <h1 class="display-3 fw-bold mb-3" style="background: linear-gradient(to right, #fff, #00d2ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">CloudBox v2.0</h1>
+            <p class="lead mb-5 opacity-75">Fayllaringizni kelajak texnologiyasi bilan boshqaring.<br>50GB gacha xavfsiz joyga ega bo'ling.</p>
+            <div class="d-flex gap-3 justify-content-center">
+                <a href="/login" class="btn btn-custom btn-glow">Kirish</a>
+                <a href="/register" class="btn btn-custom btn-outline-light">Ro'yxatdan o'tish</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("mousemove", (e) => {
+            document.querySelectorAll('.blob').forEach(blob => {
+                const speed = blob.getAttribute('data-speed');
+                const x = (window.innerWidth - e.pageX * speed) / 100;
+                const y = (window.innerHeight - e.pageY * speed) / 100;
+                blob.style.transform = `translateX(${x}px) translateY(${y}px)`;
+            });
+        });
+    </script>
+</body>
+</html>
